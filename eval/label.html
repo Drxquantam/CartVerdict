@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>CartVerdict labelling</title>
+    <style>
+      :root { color-scheme: light dark; --line: light-dark(#dce1e9, #313949); --soft: light-dark(#596273, #a3adbd); --card: light-dark(#fff, #1c212b); --page: light-dark(#f3f5f8, #12151c); }
+      * { box-sizing: border-box; margin: 0; }
+      body { background: var(--page); font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+      header { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+      header b { font-variant-numeric: tabular-nums; }
+      main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; max-width: 1200px; margin: auto; padding: 20px; }
+      button, input, select { padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; font: inherit; }
+      button { cursor: pointer; }
+      button:disabled { opacity: 0.45; }
+      button[aria-pressed="true"] { background: #ffe45c; color: #14171f; }
+      :focus-visible { outline: 2px solid #2f5bea; outline-offset: 2px; }
+      #lines button { display: block; width: 100%; margin-bottom: 5px; text-align: left; overflow-wrap: anywhere; }
+      aside { position: sticky; top: 80px; display: grid; gap: 12px; align-content: start; }
+      #need { width: 100%; }
+      .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      small, #hint { color: var(--soft); }
+      #saved { padding: 0; list-style: none; }
+      #saved li { display: flex; gap: 8px; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--line); }
+      #saved span { min-width: 0; overflow-wrap: anywhere; }
+      select { max-width: 360px; }
+      aside { position: sticky; top: 130px; align-self: start; max-height: calc(100vh - 140px); overflow-y: auto; }
+      #review { margin-bottom: 22px; padding: 16px; border: 2px solid currentColor; border-radius: 12px; }
+      #review h2 { margin: 6px 0; font-size: 21px; }
+      #review p { margin: 8px 0; }
+      #review .answers button { flex: 1; min-height: 44px; font-weight: 650; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <label>Add saved pages <input id="files" type="file" accept=".json" multiple></label>
+      <select id="product" aria-label="Product"></select>
+      <span>Yes <b id="yes">0</b>/40</span><span>No <b id="no">0</b>/40</span><span>Not stated <b id="not_stated">0</b>/40</span>
+      <button id="export" type="button">Export pairs.json</button>
+    </header>
+    <main>
+      <section><h1 id="title" style="font-size:19px;margin-bottom:12px">Add the pages you saved from the extension</h1><div id="lines"></div></section>
+      <aside>
+        <section id="review" hidden>
+          <small id="review-left"></small>
+          <h2 id="review-need"></h2>
+          <p>Draft answer: <b id="review-answer"></b></p>
+          <p id="review-line"></p>
+          <div class="answers"><button id="correct" type="button">Correct (C)</button><button id="wrong" type="button">Wrong (W)</button></div>
+          <p><small id="review-hint"></small></p>
+        </section>
+        <input id="need" placeholder="One need, such as waterproof" aria-label="Need">
+        <div class="answers"><button data-answer="yes" type="button">Yes</button><button data-answer="no" type="button">No</button><button data-answer="not_stated" type="button">Not stated</button></div>
+        <p id="hint">Type a need, click the line that proves your answer, then choose Yes or No. For Not stated, no line is needed.</p>
+        <ul id="saved"></ul>
+      </aside>
+    </main>
+    <script src="private/drafts.js"></script>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const store = JSON.parse(localStorage.getItem("cartverdict-labels") || '{"pages":{},"pairs":[]}');
+      let current = Object.keys(store.pages)[0] || "";
+      let chosen = null;
+      const drafts = window.cartVerdictDrafts || { pages: {}, pairs: [] };
+      const pairKey = (pair) => `${pair.product} ${pair.need.toLowerCase()}`;
+      store.reviewed = store.reviewed || [];
+      store.pages = { ...drafts.pages, ...store.pages };
+
+      const save = () => localStorage.setItem("cartverdict-labels", JSON.stringify(store));
+      const productKey = (address) => {
+        const url = new URL(address);
+        const id = url.pathname.match(/\/dp\/([A-Z0-9]{10})|\/p\/(itm\w+)/i);
+        return `${url.origin}${id ? id[0] : url.pathname}`;
+      };
+
+      function makeButton(text, action) {
+        const button = Object.assign(document.createElement("button"), { type: "button", textContent: text });
+        button.addEventListener("click", action);
+        return button;
+      }
+
+      function nextDraft() {
+        const done = new Set([...store.reviewed, ...store.pairs.map(pairKey)]);
+        const left = drafts.pairs.filter((pair) => !done.has(pairKey(pair)));
+        return { draft: left[0], left: left.length };
+      }
+
+      function showDraft() {
+        const { draft, left } = nextDraft();
+        byId("review").hidden = !draft;
+        if (!draft) return;
+        if (current !== draft.product) { current = draft.product; chosen = null; }
+        chosen = draft.line;
+        byId("review-left").textContent = `${left} left to check`;
+        byId("review-need").textContent = draft.need;
+        byId("review-answer").textContent = { yes: "Yes", no: "No", not_stated: "Not stated" }[draft.answer];
+        byId("review-line").textContent = draft.line ? `Because the page says: “${draft.line}”` : "Because no line on this page mentions it.";
+        byId("review-hint").textContent = draft.line ? "The line is marked on the left." : "Skim the lines on the left, or press Ctrl+F to search them.";
+        render();
+        document.querySelector("#lines [aria-pressed='true']")?.scrollIntoView({ block: "center" });
+      }
+
+      function review(correct) {
+        const { draft } = nextDraft();
+        if (!draft) return;
+        store.reviewed.push(pairKey(draft));
+        if (correct) store.pairs.push({ ...draft, drafted: true });
+        chosen = null;
+        save();
+        render();
+        showDraft();
+      }
+
+      function render() {
+        const page = store.pages[current];
+        byId("product").replaceChildren(...Object.entries(store.pages).map(([key, item]) => {
+          const count = store.pairs.filter((pair) => pair.product === key).length;
+          return new Option(`${item.title.slice(0, 50)} (${count})`, key, false, key === current);
+        }));
+        ["yes", "no", "not_stated"].forEach((answer) => { byId(answer).textContent = store.pairs.filter((pair) => pair.answer === answer).length; });
+        if (!page) return;
+        byId("title").textContent = page.title;
+        byId("lines").replaceChildren(...page.lines.map((line) => {
+          const button = makeButton(line.text, () => { chosen = chosen === line.text ? null : line.text; render(); });
+          button.setAttribute("aria-pressed", String(chosen === line.text));
+          return button;
+        }));
+        byId("saved").replaceChildren(...store.pairs.filter((pair) => pair.product === current).map((pair) => {
+          const item = document.createElement("li");
+          const text = document.createElement("span");
+          text.textContent = `${pair.need}: ${pair.answer.replace("_", " ")}`;
+          item.append(text, makeButton("Remove", () => { store.pairs.splice(store.pairs.indexOf(pair), 1); save(); render(); }));
+          return item;
+        }));
+      }
+
+      function addPair(answer) {
+        const need = byId("need").value.trim();
+        if (!current || !need) { byId("hint").textContent = "Type a need first."; return; }
+        if (answer !== "not_stated" && !chosen) { byId("hint").textContent = "Click the line that proves this answer first."; return; }
+        store.pairs = store.pairs.filter((pair) => pair.product !== current || pair.need.toLowerCase() !== need.toLowerCase());
+        store.pairs.push({ product: current, site: store.pages[current].site, need, answer, line: answer === "not_stated" ? null : chosen });
+        chosen = null;
+        byId("need").value = "";
+        byId("need").focus();
+        byId("hint").textContent = "Saved.";
+        save();
+        render();
+      }
+
+      byId("correct").addEventListener("click", () => review(true));
+      byId("wrong").addEventListener("click", () => review(false));
+      document.addEventListener("keydown", (event) => {
+        if (event.target.matches("input:not([type=file]),select") || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+        if (event.key.toLowerCase() === "c") review(true);
+        if (event.key.toLowerCase() === "w") review(false);
+      });
+      byId("files").addEventListener("change", async (event) => {
+        for (const file of event.target.files) {
+          const page = JSON.parse(await file.text());
+          const key = productKey(page.url);
+          store.pages[key] = { site: page.site, title: page.title, lines: page.lines };
+          current = key;
+        }
+        save();
+        render();
+      });
+      byId("product").addEventListener("change", (event) => { current = event.target.value; chosen = null; render(); });
+      document.querySelectorAll("[data-answer]").forEach((button) => button.addEventListener("click", () => addPair(button.dataset.answer)));
+      byId("export").addEventListener("click", () => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([`${JSON.stringify(store.pairs, null, 1)}\n`], { type: "application/json" }));
+        link.download = "pairs.json";
+        link.click();
+      });
+      render();
+      showDraft();
+    </script>
+  </body>
+</html>

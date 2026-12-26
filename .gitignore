@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.models/
+tests/pages/private/
+eval/private/
+training/data/
+*.zip
+*.log
+.shots/

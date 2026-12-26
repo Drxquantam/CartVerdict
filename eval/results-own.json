@@ -1,0 +1,82 @@
+{
+  "model": "fine-tuned",
+  "pairs": 85,
+  "products": 17,
+  "answeredByRules": 15,
+  "correctLineInTopFive": {
+    "found": 37,
+    "of": 42
+  },
+  "keyword": {
+    "macroF1": 0.554,
+    "unclear": 0,
+    "perClass": {
+      "yes": {
+        "precision": 0.818,
+        "recall": 0.36,
+        "f1": 0.5,
+        "count": 25
+      },
+      "no": {
+        "precision": 0.923,
+        "recall": 0.375,
+        "f1": 0.533,
+        "count": 32
+      },
+      "not_stated": {
+        "precision": 0.459,
+        "recall": 1,
+        "f1": 0.629,
+        "count": 28
+      }
+    }
+  },
+  "nliEveryLine": {
+    "macroF1": 0.792,
+    "unclear": 1,
+    "perClass": {
+      "yes": {
+        "precision": 0.7,
+        "recall": 0.84,
+        "f1": 0.764,
+        "count": 25
+      },
+      "no": {
+        "precision": 0.926,
+        "recall": 0.781,
+        "f1": 0.847,
+        "count": 32
+      },
+      "not_stated": {
+        "precision": 0.778,
+        "recall": 0.75,
+        "f1": 0.764,
+        "count": 28
+      }
+    }
+  },
+  "searchThenNli": {
+    "macroF1": 0.818,
+    "unclear": 1,
+    "perClass": {
+      "yes": {
+        "precision": 0.84,
+        "recall": 0.84,
+        "f1": 0.84,
+        "count": 25
+      },
+      "no": {
+        "precision": 0.957,
+        "recall": 0.688,
+        "f1": 0.8,
+        "count": 32
+      },
+      "not_stated": {
+        "precision": 0.722,
+        "recall": 0.929,
+        "f1": 0.813,
+        "count": 28
+      }
+    }
+  }
+}

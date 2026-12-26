@@ -1,0 +1,9 @@
+{
+  "support": 0.7,
+  "contradict": 0.7,
+  "supportSim": 0.2,
+  "contradictSim": 0.28,
+  "opposite": 0.3,
+  "related": 0.25,
+  "margin": 0.15
+}

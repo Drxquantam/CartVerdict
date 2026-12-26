@@ -1,0 +1,29 @@
+{
+  "name": "cartverdict",
+  "version": "1.0.0",
+  "description": "Checks a product page against what you need and shows the exact line",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "build:eval": "node scripts/build.js --eval",
+    "test": "vitest run",
+    "test:model": "node scripts/check-model.js",
+    "test:browser": "node scripts/e2e.js",
+    "zip": "npm run build && powershell -NoProfile -Command \"Compress-Archive -Path dist/* -DestinationPath cartverdict.zip -Force\"",
+    "shots": "node scripts/shots.js",
+    "tune": "node eval/evaluate.js tune --apply",
+    "final-test": "node eval/evaluate.js test",
+    "time": "node eval/time.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "puppeteer-core": "^25.19.0",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

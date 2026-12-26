@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>CartVerdict</title>
+    <link rel="stylesheet" href="/src/panel.css">
+  </head>
+  <body>
+    <main>
+      <section class="needs" aria-labelledby="needs-title">
+        <div class="row">
+          <h1 id="needs-title">What do you need?</h1>
+          <button id="lists-toggle" class="quiet" type="button" aria-expanded="false" aria-controls="lists">Saved lists</button>
+        </div>
+        <div id="lists" class="lists" hidden>
+          <ul id="lists-items"></ul>
+          <form id="lists-form">
+            <input id="lists-name" type="text" maxlength="40" placeholder="Name this list" aria-label="List name" autocomplete="off">
+            <button class="quiet" type="submit">Save</button>
+          </form>
+        </div>
+        <div id="editor" class="editor">
+          <ul id="chips" class="chips"></ul>
+          <input id="entry" type="text" aria-label="Add a need" autocomplete="off" spellcheck="false">
+        </div>
+        <button id="check" class="primary" type="button">Check this page</button>
+      </section>
+
+      <section id="status" class="status" role="status" hidden>
+        <p id="status-text"></p>
+        <div id="meter" class="meter" hidden><span id="meter-fill"></span></div>
+        <p id="status-note" class="note"></p>
+      </section>
+
+      <section id="problem" class="problem" role="alert" hidden>
+        <h2 id="problem-title"></h2>
+        <p id="problem-text"></p>
+        <button id="allow" class="primary" type="button" hidden>Allow on shopping sites</button>
+      </section>
+
+      <section id="report" class="report" aria-labelledby="summary" hidden>
+        <p id="product" class="product"></p>
+        <h2 id="summary" aria-live="polite"></h2>
+        <ol id="results"></ol>
+        <p id="report-note" class="note"></p>
+      </section>
+
+      <section id="welcome" class="welcome">
+        <p>Type your needs once. Then open a product page and click the CartVerdict icon.</p>
+        <button id="example" class="quiet" type="button">Try an example list</button>
+      </section>
+    </main>
+    <footer>
+      <p>Runs on your device. Page text never leaves it.</p>
+      <button id="export" class="quiet" type="button" hidden>Save page for labelling</button>
+    </footer>
+    <script type="module" src="/src/panel.js"></script>
+  </body>
+</html>
